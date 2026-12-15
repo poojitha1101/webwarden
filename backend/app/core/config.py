@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000"]
     )
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/webwarden"
+    DATABASE_URL: str = "sqlite:///./webwarden.db"
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

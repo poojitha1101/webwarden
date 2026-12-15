@@ -1,11 +1,27 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Terminal } from "lucide-react";
 import { CyberShell } from "@/components/CyberShell";
-import { INTEL_BRIEFS } from "@/lib/lab-data";
+import { getDashboard, getIntelBriefs } from "@/lib/api-client";
+import type { IntelBriefOut } from "@/types/api";
 
 export default function IntelPage() {
+  const [briefs, setBriefs] = useState<IntelBriefOut[]>([]);
+  const [agentLevel, setAgentLevel] = useState(7);
+
+  useEffect(() => {
+    void Promise.all([getIntelBriefs(), getDashboard()])
+      .then(([intelRes, dashRes]) => {
+        setBriefs(intelRes.briefs);
+        setAgentLevel(dashRes.agent.level);
+      })
+      .catch(() => {});
+  }, []);
+
   return (
-    <CyberShell>
+    <CyberShell agentLevel={agentLevel}>
       <div className="flex flex-col w-full gap-5">
         <section className="bg-surface-container-low border border-white/[0.08] p-5 rounded-xl flex flex-col gap-2">
           <div className="flex items-center justify-between">
@@ -27,7 +43,7 @@ export default function IntelPage() {
         </section>
 
         <section className="grid grid-cols-1 gap-4">
-          {INTEL_BRIEFS.map((brief) => (
+          {briefs.map((brief) => (
             <article
               key={brief.id}
               className="bg-surface-container border border-white/[0.07] p-5 rounded-xl flex flex-col gap-3"
@@ -67,4 +83,3 @@ export default function IntelPage() {
     </CyberShell>
   );
 }
-

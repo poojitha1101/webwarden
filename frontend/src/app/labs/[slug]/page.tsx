@@ -1,11 +1,15 @@
-import { notFound } from "next/navigation";
 import { ActiveLabClient } from "@/components/ActiveLabClient";
-import { LAB_CATALOG } from "@/lib/lab-data";
+
+const LAB_SLUGS = [
+  "sql-injection",
+  "phishing-analysis",
+  "password-hash-cracking",
+  "network-packet-inspection",
+  "cryptography-ciphers",
+];
 
 export function generateStaticParams() {
-  return LAB_CATALOG.filter((lab) => lab.status !== "locked").map((lab) => ({
-    slug: lab.slug,
-  }));
+  return LAB_SLUGS.map((slug) => ({ slug }));
 }
 
 export default async function LabDetailPage({
@@ -14,12 +18,5 @@ export default async function LabDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const lab = LAB_CATALOG.find((item) => item.slug === slug);
-
-  if (!lab || lab.status === "locked") {
-    notFound();
-  }
-
-  return <ActiveLabClient lab={lab} />;
+  return <ActiveLabClient slug={slug} />;
 }
-

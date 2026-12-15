@@ -62,7 +62,13 @@ export function CyberLabEmblem() {
   );
 }
 
-export function CyberShell({ children }: { children: React.ReactNode }) {
+export function CyberShell({
+  children,
+  agentLevel = 7,
+}: {
+  children: React.ReactNode;
+  agentLevel?: number;
+}) {
   const pathname = usePathname();
   const [alertsOpen, setAlertsOpen] = useState(false);
 
@@ -79,7 +85,7 @@ export function CyberShell({ children }: { children: React.ReactNode }) {
                     CYBER_LAB
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-surface-container-high text-primary-fixed text-[10px] font-mono font-semibold tracking-widest">
-                    LVL.07
+                    {`LVL.${String(agentLevel).padStart(2, "0")}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-tertiary-fixed-dim text-[10px] font-mono tracking-wider">
@@ -158,15 +164,15 @@ export function CyberShell({ children }: { children: React.ReactNode }) {
                       LIVE TARGET // NX-409
                     </p>
                     <p className="text-on-surface mt-0.5">
-                      SQL Injection Defense is at 65% completion.
+                      Interactive sandboxes synced with FastAPI telemetry.
                     </p>
                   </div>
                   <div className="p-2 rounded bg-surface-container-lowest border border-white/[0.06]">
                     <p className="font-mono text-[10px] text-secondary-container font-semibold">
-                      CLEARANCE NOTICE
+                      CLEARANCE STATUS
                     </p>
                     <p className="text-on-surface-variant mt-0.5">
-                      Earn +120 XP to unlock LAB_04 Network Packet Inspection.
+                      Reach Level 08 to unlock LAB_04 Network Packet Inspection.
                     </p>
                   </div>
                 </div>

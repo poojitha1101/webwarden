@@ -1,11 +1,23 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Award, ShieldCheck, TrendingUp, Zap } from "lucide-react";
 import { CyberShell } from "@/components/CyberShell";
 import { SegmentedProgress } from "@/components/SegmentedProgress";
-import { CAPABILITY_MATRIX, RECENT_EVENTS } from "@/lib/lab-data";
+import { getOperationalStatus } from "@/lib/api-client";
+import type { StatusResponse } from "@/types/api";
 
 export default function StatusPage() {
+  const [statusData, setStatusData] = useState<StatusResponse | null>(null);
+
+  useEffect(() => {
+    void getOperationalStatus().then(setStatusData).catch(() => {});
+  }, []);
+
+  const agent = statusData?.agent;
+
   return (
-    <CyberShell>
+    <CyberShell agentLevel={agent?.level ?? 7}>
       <div className="flex flex-col w-full gap-5">
         <section className="bg-surface-container-low border border-white/[0.08] p-5 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -13,7 +25,7 @@ export default function StatusPage() {
               {"TELEMETRY // AGENT_STATUS"}
             </span>
             <span className="font-mono text-[10px] text-tertiary-fixed-dim">
-              RANK #42 GLOBAL
+              {`RANK #${agent?.global_rank ?? 42} GLOBAL`}
             </span>
           </div>
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-primary font-bold uppercase">
@@ -26,7 +38,7 @@ export default function StatusPage() {
                 <span>TOTAL XP</span>
               </div>
               <div className="font-[family-name:var(--font-display)] text-xl font-bold mt-1">
-                14,850
+                {agent ? agent.xp.toLocaleString() : "..."}
               </div>
             </div>
             <div className="bg-surface-container p-3 rounded-lg border border-white/[0.05]">
@@ -35,7 +47,7 @@ export default function StatusPage() {
                 <span>CLEARANCE</span>
               </div>
               <div className="font-[family-name:var(--font-display)] text-xl font-bold mt-1">
-                LVL.07
+                {agent ? `LVL.${String(agent.level).padStart(2, "0")}` : "..."}
               </div>
             </div>
             <div className="bg-surface-container p-3 rounded-lg border border-white/[0.05]">
@@ -44,7 +56,7 @@ export default function StatusPage() {
                 <span>ACCURACY</span>
               </div>
               <div className="font-[family-name:var(--font-display)] text-xl font-bold mt-1">
-                94.2%
+                {agent ? `${agent.accuracy_rate}%` : "..."}
               </div>
             </div>
             <div className="bg-surface-container p-3 rounded-lg border border-white/[0.05]">
@@ -53,7 +65,9 @@ export default function StatusPage() {
                 <span>BADGES</span>
               </div>
               <div className="font-[family-name:var(--font-display)] text-xl font-bold mt-1">
-                9 / 14
+                {statusData
+                  ? `${statusData.badges_earned} / ${statusData.badges_total}`
+                  : "..."}
               </div>
             </div>
           </div>
@@ -62,13 +76,20 @@ export default function StatusPage() {
         <section className="bg-surface-container border border-white/[0.07] p-5 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between font-mono text-xs">
             <span className="text-on-surface-variant uppercase">
-              {"// LEVEL 08 CLEARANCE PROGRESS"}
+              {`// LEVEL ${String((agent?.level ?? 7) + 1).padStart(2, "0")} CLEARANCE PROGRESS`}
             </span>
             <span className="text-primary-fixed font-bold">
-              3,700 / 5,000 XP
+              {agent
+                ? `${agent.level_xp.toLocaleString()} / ${agent.level_xp_target.toLocaleString()} XP`
+                : "..."}
             </span>
           </div>
-          <SegmentedProgress totalSegments={10} filledSegments={7} />
+          <SegmentedProgress
+            totalSegments={10}
+            filledSegments={Math.round(
+              ((agent?.level_progress_percent ?? 74) / 100) * 10,
+            )}
+          />
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -76,7 +97,7 @@ export default function StatusPage() {
             <span className="font-mono text-xs text-on-surface-variant uppercase">
               {"// DOMAIN PROFICIENCY"}
             </span>
-            {CAPABILITY_MATRIX.map((item) => (
+            {(statusData?.capabilities ?? []).map((item) => (
               <div key={item.label} className="flex flex-col gap-1">
                 <div className="flex justify-between font-mono text-xs">
                   <span>{item.label}</span>
@@ -86,7 +107,7 @@ export default function StatusPage() {
                 </div>
                 <div className="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-secondary-container rounded-full"
+                    className="h-full bg-secondary-container rounded-full transition-all"
                     style={{ width: `${item.percent}%` }}
                   />
                 </div>
@@ -99,7 +120,7 @@ export default function StatusPage() {
               {"// MISSION LOGBOOK"}
             </span>
             <div className="flex flex-col gap-2.5">
-              {RECENT_EVENTS.map((evt) => (
+              {(statusData?.recent_events ?? []).map((evt) => (
                 <div
                   key={evt.id}
                   className="p-3 rounded bg-surface-container-low border border-white/[0.05] flex flex-col gap-1"
@@ -120,4 +141,3 @@ export default function StatusPage() {
     </CyberShell>
   );
 }
-
